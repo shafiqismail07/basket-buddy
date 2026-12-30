@@ -292,9 +292,9 @@ function renderMoney(){
 // The same rows and totals as the screen, written as a message. WhatsApp shows *text* in bold.
 function moneySummary(m,rows){
   const due=rows.reduce((s,r)=>s+r.due,0),left=rows.reduce((s,r)=>s+Math.max(r.left,0),0),past=m<thisMonth();
-  const line=({b,carried,due,left})=>{const paid=due-left,name=`*${b.name.replace(/\p{Surrogate}/gu,'').replace(/\*/g,'∗').replace(/\s+/g,' ').trim()}*`+(carried?` (from ${monthName(b.month,'short')})`:'');return left<=0?`✅ ${name}: ${rm(due)}, paid in full`:paid>0?`🔸 ${name}: paid ${rm(paid)}, ${rm(left)} left`:`⬜ ${name}: ${rm(left)}, not paid`};
+  const line=({b,carried,due,left})=>{const paid=due-left,name=`*${b.name.replace(/\p{Surrogate}/gu,'').replace(/\*/g,'∗').replace(/\s+/g,' ').trim()}*`+(carried?` (from ${monthName(b.month,'short')})`:'');return left<=0?`✅ ${name}: ${rm(due)}`:paid>0?`⏳ ${name}: paid ${rm(paid)}, ${rm(left)} left`:`⏳ ${name}: ${rm(left)}, not paid`};
   const group=test=>rows.filter(test).map(line).join('\n');
-  return [`*${monthName(m)} payments*`,[group(r=>r.left<=0),group(r=>r.left>0&&r.left<r.due)].filter(Boolean).join('\n'),group(r=>r.left>0&&r.left>=r.due),`Paid: ${rm(due-left)} out of ${rm(due)}`,`*${past?'Left at the end of the month':'Still left'}: ${rm(left)}*`].filter(Boolean).join('\n\n');
+  return [`*${monthName(m)} payments*`,group(r=>r.left<=0),[group(r=>r.left>0&&r.left<r.due),group(r=>r.left>0&&r.left>=r.due)].filter(Boolean).join('\n'),`*Paid: ${rm(due-left)}* out of ${rm(due)}`,`*${past?'Left at the end of the month':'Still left'}: ${rm(left)}*`].filter(Boolean).join('\n\n');
 }
 // On phones this opens the WhatsApp app itself. A web link can get stuck in a browser page when started from the home screen.
 function shareBar(m,rows){
